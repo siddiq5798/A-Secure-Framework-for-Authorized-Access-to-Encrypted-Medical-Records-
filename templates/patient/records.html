@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Patient | Medical Records</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background: #f8f8f8;
+      color: #111;
+    }
+
+    /* Topbar */
+    .topbar {
+      background: #ffffff;
+      padding: 18px 70px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #eee;
+    }
+
+    .brand {
+      font-weight: 600;
+      font-size: 18px;
+    }
+
+    .nav {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .btn {
+      padding: 10px 18px;
+      border-radius: 22px;
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+      border: 1px solid #ddd;
+      background: #fff;
+      color: #111;
+      cursor: pointer;
+      display: inline-block;
+    }
+
+    .btn.primary {
+      background: #000;
+      color: #ffb703;
+      border-color: #000;
+    }
+
+    .btn.warn {
+      background: #ffb703;
+      color: #000;
+      border-color: #ffb703;
+    }
+
+    .btn.disabled {
+      opacity: 0.6;
+      pointer-events: none;
+    }
+
+    /* Container */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 32px 70px 60px;
+    }
+
+    .header {
+      margin-bottom: 18px;
+    }
+
+    .header h1 {
+      font-size: 24px;
+      font-weight: 600;
+    }
+
+    .header p {
+      font-size: 13px;
+      color: #666;
+      margin-top: 6px;
+    }
+
+    /* Flash */
+    .flash {
+      margin-bottom: 18px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-size: 13px;
+      background: #fff3cd;
+      border: 1px solid #ffe69c;
+      color: #664d03;
+    }
+
+    /* Card */
+    .card {
+      background: #ffffff;
+      border-radius: 28px;
+      box-shadow: 0 18px 50px rgba(0,0,0,0.08);
+      overflow: hidden;
+    }
+
+    .card-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid #f0f0f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .badge {
+      background: #000;
+      color: #ffb703;
+      padding: 6px 14px;
+      border-radius: 18px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 14px 16px;
+      font-size: 13px;
+      text-align: left;
+      border-bottom: 1px solid #f2f2f2;
+    }
+
+    th {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      color: #666;
+    }
+
+    tr:hover td {
+      background: #fffdf6;
+    }
+
+    .status {
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    .status.PENDING { color: #856404; }
+    .status.APPROVED { color: #155724; }
+    .status.REJECTED { color: #721c24; }
+
+    .empty {
+      padding: 28px;
+      font-size: 13px;
+      color: #666;
+    }
+
+    @media (max-width: 900px) {
+      .topbar {
+        padding: 18px;
+      }
+      .container {
+        padding: 24px 18px 50px;
+      }
+      table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="brand">Patient Panel</div>
+    <div class="nav">
+      <a class="btn primary" href="/patient/dashboard">Dashboard</a>
+      <a class="btn" href="/logout">Logout</a>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="container">
+
+    <div class="header">
+      <h1>My Medical Records</h1>
+      <p>Request access or download approved medical records.</p>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        {% for msg in messages %}
+          <div class="flash">{{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="card">
+      <div class="card-head">
+        <div class="badge">Medical Records</div>
+        <div style="font-size:12px;color:#666;">
+          Total: {{ records|length if records else 0 }}
+        </div>
+      </div>
+
+      {% if records and records|length > 0 %}
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Record ID</th>
+            <th>Title</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for record in records %}
+            {% set req = (requests | selectattr('record_id','equalto',record.id) | list | first) %}
+            <tr>
+              <td>{{ loop.index }}</td>
+              <td>{{ record.id }}</td>
+              <td>{{ record.title }}</td>
+              <td class="status {{ req.status if req else '' }}">
+                {{ req.status if req else 'NOT REQUESTED' }}
+              </td>
+              <td>
+                {% if not req %}
+                  <a class="btn warn" href="/patient/request/{{ record.id }}">Request</a>
+                {% elif req.status == 'APPROVED' %}
+                  <a class="btn primary" href="/patient/download/{{ record.id }}">Download</a>
+                {% elif req.status == 'PENDING' %}
+                  <span class="btn disabled">Pending</span>
+                {% else %}
+                  <span class="btn disabled">Rejected</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+        <div class="empty">No medical records available.</div>
+      {% endif %}
+    </div>
+
+  </div>
+
+</body>
+</html>
